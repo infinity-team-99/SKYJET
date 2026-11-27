@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyJet - Asosiy Sahifa</title>
+    <link rel="stylesheet" href="style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+
+<body>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="nima">
+                <img src="logo (1).png" class="logo" alt="Logo">
+
+                <nav class="liquid">
+                    <div class="bac"></div>
+                    <a href="index.html" class="active">Asosiy</a>
+                    <a href="weather.html">Ob-havo</a>
+                    <a href="valyuta.html">Valyuta</a>
+                    <a href="savat.html">Bronlarim</a>
+                </nav>
+                <div class="auth-btn">
+                    <a href="kabinet.html" class="btn-primary"><i class='bx bxs-user-circle' style='color:#fffdfd'></i>Kabinet</a>
+                    <a href="translate.html" class="ww">Tarjimon</a>
+                </div>
+                <div class="mode">
+                    <button type="button" id="dark">
+                        <div class="mode-bac"></div>
+                        <i class='bx bxs-sun' style='color:#fff23a'></i><i class='bx bxs-moon' id="iii" style='color:#787878'></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Qismi va Qidiruv Paneli -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Dunyo bo'ylab orzuingizdagi parvozni toping</h1>
+            <p>Tezkor qidiruv, interaktiv klass va joy tanlash xizmatlari bilan sayohatingizni boshlang.</p>
+        </div>
+
+        <div class="search-widget">
+            <div class="input-group">
+                <label>Qayerdan</label>
+                <input type="text" id="fromInput" value="Toshkent (TAS)">
+            </div>
+            <div class="input-group">
+                <label>Qayerga</label>
+                <input type="text" id="toInput" placeholder="Masalan: Dubay, Istanbul...">
+            </div>
+            <div class="input-group">
+                <label>Uchish sanasi</label>
+                <input type="date" id="dateInput">
+            </div>
+            <div class="input-group">
+                <button onclick="filterFlights()" class="search-btn">Reysni Qidirish</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <div class="results-header">
+            <h2>Mavjud Reyslar</h2>
+            <div class="sort-buttons">
+                <button class="btn-sort" onclick="sortFlights('price')">Arzonroq narxda </button>
+                <button class="btn-sort" onclick="sortFlights('kun')">Kuni bo'yicha </button>
+            </div>
+        </div>
+
+        <!-- Reyslar dinamik ravishda shu yerga chiqadi -->
+        <div class="flight-list" id="flightListContainer"></div>
+    </main>
+
+    <!-- Klass va Joy (Seat) Tanlash Modal Oynasi -->
+    <div id="seatModal" class="modal-overlay">
+        <div class="modal-content" style="width: 450px;">
+            <h3> Parvoz Tafsilotlarini Tanlang</h3>
+            <p id="modalFlightTitle" style="color: #64748b; font-size: 14px; margin-bottom: 15px;"></p>
+
+            <!-- Klass tanlash -->
+            <div style="text-align: left; margin-bottom: 15px;">
+                <label style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Bilet
+                    Klassi</label>
+                <div class="class-selector" style="display: flex; gap: 10px; margin-top: 5px;">
+                    <button type="button" class="class-btn active"
+                        onclick="selectClass('Standard', 1, this)">Standard</button>
+                    <button type="button" class="class-btn" onclick="selectClass('Business', 1.8, this)">Business
+                        (+80%)</button>
+                    <button type="button" class="class-btn" onclick="selectClass('First Class', 2.5, this)">1-Klass
+                        (+150%)</button>
+                </div>
+            </div>
+
+            <!-- O'rindiq tanlash -->
+            <div style="text-align: left;">
+                <label style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">O'rindiqni
+                    tanlang</label>
+                <div class="seat-grid" id="seatGrid"></div>
+            </div>
+
+            <!-- Narx va Tasdiqlash -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+                <span style="font-size: 14px; font-weight: 600; color: #64748b;">Jami narx:</span>
+                <span id="modalTotalPrice" style="font-size: 20px; font-weight: 800; color: #0284c7;">$0</span>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-sort" onclick="closeModal()">Bekor qilish</button>
+                <button class="search-btn" id="confirmBookBtn" style="margin-top:0; padding: 10px 20px;" disabled>Bron
+                    qilish</button>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="nearbyAirportsBtn" class="nearby-airports-trigger" aria-label="Yaqin aeroportlar" title="Yaqin aeroportlar">
+        <span class="nearby-location-icon" aria-hidden="true"><i class='bx bxs-map'></i></span>
+    </button>
+
+    <div id="nearbyAirportsModal" class="nearby-modal-backdrop" aria-hidden="true">
+        <div class="nearby-modal-box">
+            <div class="nearby-modal-head">
+                <div>
+                    <h3>Yaqin atrofdagi aeroportlar</h3>
+                    <p>Turgan joyingizdan marshrut tuzish uchun aeroportni tanlang</p>
+                </div>
+                <button type="button" id="closeNearbyAirportsBtn" class="nearby-close-btn">✕</button>
+            </div>
+            <div id="nearbyAirportsList" class="nearby-airports-list"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.0.3/tsparticles.confetti.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyJet - Smart Ob-havo Markazi</title>
+    <link rel="stylesheet" href="obxavo.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+
+    <header class="header static-header" style="position: relative; height: 300px;">
+        <div class="nav-container">
+            <div class="nima">
+                <img src="logo (1).png" class="logo" alt="Logo">
+
+                <nav class="liquid">
+                    <div class="bac"></div>
+                    <a href="index.html">Asosiy</a>
+                    <a href="weather.html" class="active">Ob-havo</a>
+                    <a href="valyuta.html">Valyuta</a>
+                    <a href="savat.html">Bronlarim</a>
+                </nav>
+                <div class="auth-btn">
+                    <a href="kabinet.html" class="btn-primary"><i class='bx bxs-user-circle' style='color:#fffdfd'></i>
+                        Kabinet</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container" style="margin-top: 40px;">
+        <h2 id="weatherMainTitle">🌤 Smart Ob-havo Markazi va Sayohat Tavsiyasi</h2>
+        <p id="weatherSubtitle" style="color: #64748b; margin-bottom: 25px;">Uchib ketishdan oldin istalgan shaharning iqlimini tekshiring va aqlli tavsiyalar oling.</p>
+
+        <div class="weather-search-box">
+            <input type="text" id="cityInput" placeholder="Shahar nomini kiriting (masalan: Tashkent, Dubai, London)..." value="Dubai">
+            <button id="weatherSearchBtn" onclick="getWeather()" class="search-btn" style="margin-top:0; padding: 15px 25px;">Qidirish</button>
+        </div>
+
+        <div class="smart-widgets" style="grid-template-columns: 1fr;">
+            <div class="widget-card" style="padding: 30px; display: flex; justify-content: space-between; align-items: center;">
+                <div id="mainWeatherInfo">
+                    <span class="badge weather-badge" id="cityNameBadge">Shahar yuklanmoqda...</span>
+                    <h3 id="tempText" style="font-size: 28px; margin: 10px 0;">--°C</h3>
+                    <p id="descText" style="font-size: 15px; color: #64748b;">Ma'lumot kutilmoqda...</p>
+                </div>
+                <div id="weatherIcon" style="font-size: 70px;">🌍</div>
+            </div>
+        </div>
+
+        <div id="adviceContainer" class="advice-box">
+            Tavsiya: Ma'lumot tahlil qilinmoqda...
+        </div>
+
+        <h3 id="forecastTitle" style="margin-top: 35px; margin-bottom: 15px;">📊 Kelgusi Kunlar Prognozi</h3>
+        <div class="forecast-grid" id="forecastContainer"></div>
+    </main>
+
+    <script>
+        const LANG_KEY = "siteLang";
+        const THEME_KEY = "siteTheme";
+
+        const weatherTranslations = {
+            uz: {
+                page_title: "VoyageSync - Smart Ob-havo Markazi",
+                nav_home: "Asosiy",
+                nav_weather: "Ob-havo",
+                nav_currency: "Valyuta",
+                nav_bookings: "Bronlarim",
+                nav_cabinet: "Kabinet",
+                main_title: "🌤 Smart Ob-havo Markazi va Sayohat Tavsiyasi",
+                subtitle: "Uchib ketishdan oldin istalgan shaharning iqlimini tekshiring va aqlli tavsiyalar oling.",
+                placeholder: "Shahar nomini kiriting (masalan: Tashkent, Dubai, London)...",
+                search_btn: "Qidirish",
+                city_loading: "Shahar yuklanmoqda...",
+                desc_loading: "Ma'lumot kutilmoqda...",
+                analysis: "Hozirgi havo harorati va sharoiti tahlili.",
+                advice_loading: "Tavsiya: Ma'lumot tahlil qilinmoqda...",
+                forecast_title: "📊 Kelgusi Kunlar Prognozi",
+                not_found: "Shahar topilmadi! Boshqa nom bilan kiriting.",
+                fetch_error: "Ob-havo ma'lumotlarini yuklab bo'lmadi. Internetni tekshiring.",
+                advice_prefix: "Tavsiya: ",
+                advice_hot: "☀️ Ob-havo juda issiq! Yengil paxta kiyimlar, quyoshdan saqlovchi ko'zoynak va krem (SPF) olishingiz shart.",
+                advice_warm: "🌤 Havo harorati qulay va iliq. O'zingizga qulay kundalik kiyimlar tanlashingiz mumkin.",
+                advice_cool: "🧥 Salqin ob-havo. Yengil Kurtka yoki jaket kiyish tavsiya etiladi.",
+                advice_cold: "❄️ Sovuq havo! Qalin issiq kiyimlar, bosh kiyim va qo'lqop olishni unutmang.",
+                advice_rain: " ☔️ Diqqat: Yomg'ir yog'ishi kutilmoqda, soyabon olib oling!",
+                cond_0: "Quyoshli va Ochiq",
+                cond_cloud: "O‘zgaruvchan bulutli",
+                cond_fog: "Tumanli",
+                cond_rain: "Yomg‘irli",
+                cond_snow: "Qorli",
+                cond_storm: "Momaqaldiroq",
+                cond_clear: "Musaffo",
+                locale: "uz-UZ"
+            },
+            ru: {
+                page_title: "VoyageSync - Умный погодный центр",
+                nav_home: "Главная",
+                nav_weather: "Погода",
+                nav_currency: "Валюта",
+                nav_bookings: "Мои брони",
+                nav_cabinet: "Кабинет",
+                main_title: "🌤 Умный погодный центр и советы для путешествий",
+                subtitle: "Проверьте климат любого города перед вылетом и получите рекомендации.",
+                placeholder: "Введите название города (например: Tashkent, Dubai, London)...",
+                search_btn: "Поиск",
+                city_loading: "Загрузка города...",
+                desc_loading: "Ожидание данных...",
+                analysis: "Анализ текущей температуры и погодных условий.",
+                advice_loading: "Совет: Данные анализируются...",
+                forecast_title: "📊 Прогноз на ближайшие дни",
+                not_found: "Город не найден! Введите другое название.",
+                fetch_error: "Не удалось загрузить данные о погоде. Проверьте интернет.",
+                advice_prefix: "Совет: ",
+                advice_hot: "☀️ Очень жарко! Обязательно возьмите легкую хлопковую одежду, солнцезащитные очки и крем (SPF).",
+                advice_warm: "🌤 Комфортная и теплая погода. Можно выбрать удобную повседневную одежду.",
+                advice_cool: "🧥 Прохладная погода. Рекомендуется надеть легкую куртку или жакет.",
+                advice_cold: "❄️ Холодно! Не забудьте теплую одежду, головной убор и перчатки.",
+                advice_rain: " ☔️ Внимание: Ожидается дождь, возьмите зонт!",
+                cond_0: "Солнечно и ясно",
+                cond_cloud: "Переменная облачность",
+                cond_fog: "Туман",
+                cond_rain: "Дождливо",
+                cond_snow: "Снег",
+                cond_storm: "Гроза",
+                cond_clear: "Ясно",
+                locale: "ru-RU"
+            },
+            en: {
+                page_title: "VoyageSync - Smart Weather Hub",
+                nav_home: "Home",
+                nav_weather: "Weather",
+                nav_currency: "Currency",
+                nav_bookings: "My Bookings",
+                nav_cabinet: "Cabinet",
+                main_title: "🌤 Smart Weather Hub & Travel Advice",
+                subtitle: "Check the climate of any destination before flying and get smart travel tips.",
+                placeholder: "Enter city name (e.g., Tashkent, Dubai, London)...",
+                search_btn: "Search",
+                city_loading: "Loading city...",
+                desc_loading: "Waiting for data...",
+                analysis: "Current air temperature and weather condition analysis.",
+                advice_loading: "Advice: Analyzing data...",
+                forecast_title: "📊 Upcoming Days Forecast",
+                not_found: "City not found! Please try another name.",
+                fetch_error: "Failed to load weather data. Please check your internet connection.",
+                advice_prefix: "Advice: ",
+                advice_hot: "☀️ Very hot weather! Make sure to pack light cotton clothes, sunglasses, and sunscreen (SPF).",
+                advice_warm: "🌤 Pleasant and warm temperature. Comfortable everyday clothing is ideal.",
+                advice_cool: "🧥 Cool weather. A light jacket or coat is recommended.",
+                advice_cold: "❄️ Cold weather! Don't forget warm layers, a hat, and gloves.",
+                advice_rain: " ☔️ Attention: Rain is expected, bring an umbrella!",
+                cond_0: "Sunny and Clear",
+                cond_cloud: "Partly Cloudy",
+                cond_fog: "Foggy",
+                cond_rain: "Rainy",
+                cond_snow: "Snowy",
+                cond_storm: "Thunderstorm",
+                cond_clear: "Clear",
+                locale: "en-US"
+            }
+        };
+
+        let lastWeatherState = null;
+
+        function applyWeatherTheme() {
+            const isDark = localStorage.getItem(THEME_KEY) === "dark";
+            document.body.classList.toggle("dark-mode", isDark);
+        }
+
+        function getSavedLang() {
+            const saved = localStorage.getItem(LANG_KEY);
+            return ["uz", "ru", "en"].includes(saved) ? saved : "uz";
+        }
+
+        function getDict(lang = getSavedLang()) {
+            return weatherTranslations[lang] || weatherTranslations.uz;
+        }
+
+        function applyWeatherLanguage(lang = getSavedLang()) {
+            const dict = getDict(lang);
+            document.documentElement.lang = lang;
+            document.title = dict.page_title;
+
+            const navLinks = document.querySelectorAll(".liquid a");
+            const navKeys = ["nav_home", "nav_weather", "nav_currency", "nav_bookings"];
+            navLinks.forEach((a, idx) => {
+                if (navKeys[idx] && dict[navKeys[idx]]) {
+                    a.textContent = dict[navKeys[idx]];
+                }
+            });
+
+            const cabinetLink = document.querySelector(".auth-btn .btn-primary");
+            if (cabinetLink) {
+                cabinetLink.innerHTML = `<i class='bx bxs-user-circle' style='color:#fffdfd'></i> ${dict.nav_cabinet}`;
+            }
+
+            const mainTitle = document.getElementById("weatherMainTitle");
+            if (mainTitle) mainTitle.textContent = dict.main_title;
+
+            const subtitle = document.getElementById("weatherSubtitle");
+            if (subtitle) subtitle.textContent = dict.subtitle;
+
+            const cityInput = document.getElementById("cityInput");
+            if (cityInput) cityInput.placeholder = dict.placeholder;
+
+            const searchBtn = document.getElementById("weatherSearchBtn");
+            if (searchBtn) searchBtn.textContent = dict.search_btn;
+
+            const forecastTitle = document.getElementById("forecastTitle");
+            if (forecastTitle) forecastTitle.textContent = dict.forecast_title;
+
+            if (lastWeatherState) {
+                updateUI(
+                    lastWeatherState.city,
+                    lastWeatherState.temp,
+                    lastWeatherState.code,
+                    lastWeatherState.daily
+                );
+            } else {
+                const badge = document.getElementById("cityNameBadge");
+                if (badge) badge.textContent = dict.city_loading;
+
+                const desc = document.getElementById("descText");
+                if (desc) desc.textContent = dict.desc_loading;
+
+                const advice = document.getElementById("adviceContainer");
+                if (advice) advice.textContent = dict.advice_loading;
+            }
+        }
+
+        async function getWeather() {
+            const dict = getDict();
+            const cityName = document.getElementById('cityInput').value.trim();
+            if (!cityName) return;
+
+            try {
+                let geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1`);
+                let geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    alert(dict.not_found);
+                    return;
+                }
+
+                let location = geoData.results[0];
+                let lat = location.latitude;
+                let lon = location.longitude;
+                let fullName = `${location.name} (${location.country || ''})`;
+
+                let weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`);
+                let weatherData = await weatherRes.json();
+
+                let currentTemp = weatherData.current_weather.temperature;
+                let weatherCode = weatherData.current_weather.weathercode;
+
+                lastWeatherState = {
+                    city: fullName,
+                    temp: currentTemp,
+                    code: weatherCode,
+                    daily: weatherData.daily
+                };
+
+                updateUI(fullName, currentTemp, weatherCode, weatherData.daily);
+
+            } catch (error) {
+                console.error("Xatolik:", error);
+                alert(dict.fetch_error);
+            }
+        }
+
+        function updateUI(city, temp, code, daily) {
+            const dict = getDict();
+            document.getElementById('cityNameBadge').innerText = city;
+            document.getElementById('tempText').innerHTML = `${temp}°C • ${getWeatherDescription(code)}`;
+            document.getElementById('descText').innerHTML = dict.analysis;
+            document.getElementById('weatherIcon').innerHTML = getWeatherIcon(code);
+
+            let adviceHTML = dict.advice_prefix;
+            if (temp > 30) {
+                adviceHTML += dict.advice_hot;
+            } else if (temp >= 15 && temp <= 30) {
+                adviceHTML += dict.advice_warm;
+            } else if (temp >= 5 && temp < 15) {
+                adviceHTML += dict.advice_cool;
+            } else {
+                adviceHTML += dict.advice_cold;
+            }
+
+            if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+                adviceHTML += dict.advice_rain;
+            }
+            document.getElementById('adviceContainer').innerHTML = adviceHTML;
+
+            let forecastHTML = '';
+            for (let i = 0; i < 5; i++) {
+                let maxT = daily.temperature_2m_max[i];
+                let minT = daily.temperature_2m_min[i];
+                let dateStr = new Date(daily.time[i]).toLocaleDateString(dict.locale, { weekday: 'short', month: 'numeric', day: 'numeric' });
+                
+                forecastHTML += `
+                    <div class="forecast-card">
+                        <p style="font-size: 13px; font-weight: 700; color: #64748b;">${dateStr}</p>
+                        <div style="font-size: 30px; margin: 8px 0;">${getWeatherIcon(daily.weathercode[i])}</div>
+                        <p style="font-weight: 700; font-size: 15px;">${maxT}°C / <span style="color:#94a3b8; font-size: 13px;">${minT}°C</span></p>
+                    </div>
+                `;
+            }
+            document.getElementById('forecastContainer').innerHTML = forecastHTML;
+        }
+
+        function getWeatherIcon(code) {
+            if (code === 0) return '☀️';
+            if ([1, 2, 3].includes(code)) return '⛅️';
+            if ([45, 48].includes(code)) return '🌫';
+            if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return '🌧';
+            if ([71, 73, 75, 85, 86].includes(code)) return '❄️';
+            if ([95, 96, 99].includes(code)) return '⛈';
+            return '🌤';
+        }
+
+        function getWeatherDescription(code) {
+            const dict = getDict();
+            if (code === 0) return dict.cond_0;
+            if ([1, 2, 3].includes(code)) return dict.cond_cloud;
+            if ([45, 48].includes(code)) return dict.cond_fog;
+            if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return dict.cond_rain;
+            if ([71, 73, 75, 85, 86].includes(code)) return dict.cond_snow;
+            if ([95, 96, 99].includes(code)) return dict.cond_storm;
+            return dict.cond_clear;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            applyWeatherTheme();
+            applyWeatherLanguage(getSavedLang());
+            getWeather();
+        });
+
+        window.addEventListener("storage", (e) => {
+            if (e.key === LANG_KEY) {
+                applyWeatherLanguage(e.newValue || "uz");
+            }
+            if (e.key === THEME_KEY) {
+                applyWeatherTheme();
+            }
+        });
+    </script>
+    
+</body>
+
+</html>

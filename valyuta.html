@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyJet - Valyuta Konvertori</title>
+    <link rel="stylesheet" href="valyuta.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+    <header class="header static-header">
+        <div class="nav-container">
+            <div class="nima">
+                <img src="logo (1).png" class="logo" alt="Logo">
+
+                <nav class="liquid">
+                    <div class="bac"></div>
+                    <a href="index.html">Asosiy</a>
+                    <a href="weather.html">Ob-havo</a>
+                    <a href="valyuta.html" class="active">Valyuta</a>
+                    <a href="savat.html">Bronlarim</a>
+                </nav>
+                <div class="auth-btn">
+                    <a href="kabinet.html" class="btn-primary">
+                        <i class='bx bxs-user-circle' style='color:#fffdfd'></i> Kabinet
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container" style="margin: 230px auto 80px;">
+        <h2 id="currencyMainTitle">Real Vaqt Valyuta Kurslari</h2>
+        <p id="currencySubtitle" style="color: #64748b; margin-bottom: 24px; text-align: center;">
+            Sayohat xarajatlarini xalqaro real vaqt kurslari asosida hisob-kitob qiling.
+        </p>
+
+        <div class="widget-card converter-card">
+            <div class="card-top-bar">
+                <span class="badge currency-badge">● Exchangerate Live API</span>
+                <span id="lastUpdated" class="update-time">Yangilanmoqda...</span>
+            </div>
+
+            <div id="bookingImportBox" class="booking-import hidden">
+                <span id="bookingImportText">Oxirgi bron narxi: $0</span>
+                <button type="button" id="applyBookedBtn" onclick="applyBookedPrice()" class="btn-import">
+                    <i class='bx bx-transfer-alt'></i> Qo'llash
+                </button>
+            </div>
+            
+            <div class="currency-row">
+                <div class="input-group" style="flex: 1;">
+                    <label id="fromCurrencyLabel">Sizda bor Valyuta (From)</label>
+                    <select id="fromCurrency" onchange="fetchRates()">
+                        <option value="USD" selected>USD (AQSh Dollari)</option>
+                        <option value="EUR">EUR (Evro)</option>
+                        <option value="UZS">UZS (O'zbek So'mi)</option>
+                        <option value="RUB">RUB (Rossiya Rubli)</option>
+                        <option value="AED">AED (BAA Dirhami)</option>
+                        <option value="KZT">KZT (Qozog'iston Tengesi)</option>
+                    </select>
+                </div>
+
+                <button type="button" id="swapBtn" class="swap-btn" onclick="swapCurrencies()" title="Valyutalarni almashtirish">
+                    <i class='bx bx-transfer'></i>
+                </button>
+
+                <div class="input-group" style="flex: 1;">
+                    <label id="toCurrencyLabel">Qaysi Valyuta (To)</label>
+                    <select id="toCurrency" onchange="convertCurrency(true)">
+                        <option value="UZS" selected>UZS (O'zbek So'mi)</option>
+                        <option value="AED">AED (BAA Dirhami)</option>
+                        <option value="EUR">EUR (Evro)</option>
+                        <option value="USD">USD (AQSh Dollari)</option>
+                        <option value="RUB">RUB (Rossiya Rubli)</option>
+                        <option value="KZT">KZT (Qozog'iston Tengesi)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 12px;">
+                <label id="amountInputLabel">Miqdor</label>
+                <input type="number" id="amountInput" value="100" min="0" oninput="convertCurrency(false)">
+            </div>
+
+            <div class="quick-amounts">
+                <button type="button" class="quick-btn" onclick="setQuickAmount(10)">10</button>
+                <button type="button" class="quick-btn" onclick="setQuickAmount(50)">50</button>
+                <button type="button" class="quick-btn active" onclick="setQuickAmount(100)">100</button>
+                <button type="button" class="quick-btn" onclick="setQuickAmount(500)">500</button>
+                <button type="button" class="quick-btn" onclick="setQuickAmount(1000)">1 000</button>
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <div>
+                    <h3 id="rateInfo">Kurs yuklanmoqda...</h3>
+                    <h2 id="resultText">Natija: -</h2>
+                </div>
+                <button type="button" id="copyBtn" class="copy-btn" onclick="copyResult()" title="Natijani nusxalash">
+                    <i class='bx bx-copy'></i>
+                    <span id="copyBtnText">Nusxa</span>
+                </button>
+            </div>
+
+            <div id="historySection" class="history-section hidden">
+                <div class="history-header">
+                    <span id="historyTitleText">Oxirgi hisob-kitoblar</span>
+                    <button type="button" id="clearHistoryBtn" onclick="clearHistory()" class="clear-history">Tozalash</button>
+                </div>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="valyuta.js"></script>
+</body>
+</html>

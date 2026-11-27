@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyJet - Mening Bronlarim</title>
+    <link rel="stylesheet" href="savat.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        #thanos-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .timer-badge {
+            font-size: 12px;
+            font-weight: 700;
+            color: #d97706;
+            background: #fef3c7;
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="thanos-canvas"></canvas>
+
+    <header class="header static-header">
+        <div class="nav-container">
+            <div class="nima">
+                <img src="logo (1).png" class="logo" alt="Logo">
+
+                <nav class="liquid">
+                    <div class="bac"></div>
+                    <a href="index.html">Asosiy</a>
+                    <a href="weather.html">Ob-havo</a>
+                    <a href="valyuta.html">Valyuta</a>
+                    <a href="savat.html" class="active">Bronlarim</a>
+                </nav>
+                <div class="auth-btn">
+                    <a href="kabinet.html" class="btn-primary"><i class='bx bxs-user-circle' style='color:#fffdfd'></i>
+                        Kabinet</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container" style="margin-top: 120px;">
+        <div class="gl">
+            <h2 id="bookingsMainTitle">🎫 Mening Bron Qilingan Chiptalarim</h2>
+            <p id="bookingsSubtitle" style="color: #64748b; margin-bottom: 20px;">Siz tanlagan reyslar ro'yxati va qolgan vaqt.</p>
+        </div>
+        <div id="myBookingsList" class="flight-list"></div>
+    </main>
+
+    <script src="savat.js"></script>
+</body>
+
+</html>
